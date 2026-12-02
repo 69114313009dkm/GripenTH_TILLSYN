@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef2f7; --panel:#ffffff; --ink:#0f1b2d; --muted:#5b6b80; --line:#e1e7ef; --line2:#eef2f6;
+    --night:#07101f; --navy:#0d1d36; --navy2:#16294a; --steel:#8ea3bf;
+    --accent:#2f7cf6; --accent2:#5fb0ff;
+    --ok:#17915a; --ok-bg:#e3f5ec; --warn:#c27400; --warn-bg:#fff1d9; --bad:#d0443a; --bad-bg:#fde8e6;
+    --unk:#66708a; --unk-bg:#eceff5;
+    --r:14px; --shadow:0 1px 2px rgba(15,27,45,.04),0 6px 20px rgba(15,27,45,.06);
+    --disp:"Chakra Petch","IBM Plex Sans Thai",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font:inherit;color:inherit}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px;letter-spacing:-.01em}
+  .disp{font-family:var(--disp);letter-spacing:.01em}
+  .hidden{display:none!important}
+  .muted{color:var(--muted)}
+
+  /* ---------- shared bits ---------- */
+  .jet{display:block}
+  .sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+  .sky::before{content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(1200px 500px at 85% -10%,rgba(95,176,255,.28),transparent 60%),
+      radial-gradient(700px 400px at 0% 110%,rgba(47,124,246,.22),transparent 60%),
+      linear-gradient(160deg,var(--navy) 0%,var(--night) 100%)}
+  .sky::after{content:"";position:absolute;inset:0;opacity:.35;
+    background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+    background-size:44px 44px;mask-image:linear-gradient(180deg,#000 30%,transparent)}
+  .sky .photo{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.55;mix-blend-mode:luminosity}
+  .sky .photo+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,16,31,.92) 0%,rgba(7,16,31,.55) 55%,rgba(7,16,31,.25) 100%)}
+  .sky .fly{position:absolute;color:#cfe0f7;opacity:.9;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+  .sky .trail{position:absolute;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55));transform-origin:right center}
+  .has-photo .fly,.has-photo .trail{display:none}
+
+  label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px;color:var(--muted)}
+  input[type=text],input[type=password],input[type=number],input[type=search],select,textarea{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(47,124,246,.14)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 15px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:600;white-space:nowrap;transition:background .15s,transform .05s,box-shadow .15s}
+  .btn:hover{background:#f5f8fc}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#3d88ff,#2468e0);border-color:#2468e0;color:#fff;box-shadow:0 6px 16px rgba(47,124,246,.28)}
+  .btn.primary:hover{filter:brightness(1.05)}
+  .btn.danger{color:var(--bad);border-color:#f3c5c1}
+  .btn.ghost{border-color:transparent;background:transparent}
+  .btn.ok{color:var(--ok);border-color:#bfe6d1;background:#f4fbf7}
+  .btn:disabled{opacity:.55;cursor:default;box-shadow:none}
+  .err{color:var(--bad);font-size:14px;min-height:20px;margin-top:12px}
+
+  /* ---------- login ---------- */
+  #login{min-height:100vh;display:grid;grid-template-columns:1.25fr 1fr;background:var(--night)}
+  .login-hero{position:relative;color:#fff;padding:48px 56px;display:flex;flex-direction:column;justify-content:space-between;min-height:100vh;overflow:hidden}
+  .login-hero .fly{width:min(62%,520px);right:-4%;top:20%;transform:rotate(-38deg)}
+  .login-hero .trail{width:46%;right:46%;top:58%;transform:rotate(-38deg)}
+  .login-hero .t2{top:61%;right:44%;width:40%;opacity:.6}
+  .brandrow{position:relative;display:flex;align-items:center;gap:12px;font-family:var(--disp);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:14px;color:#cfe0f7}
+  .brandrow .mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff}
+  .login-hero h1{position:relative;font-family:var(--disp);font-size:clamp(34px,4.4vw,58px);line-height:1.02;margin:0 0 14px;font-weight:700;letter-spacing:.005em}
+  .login-hero h1 span{color:var(--accent2)}
+  .login-hero p{position:relative;max-width:440px;margin:0;color:#b9c8dc;font-size:16px}
+  .tails{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .tails span{font-family:var(--disp);font-weight:600;font-size:13px;letter-spacing:.08em;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:#dbe7f6;background:rgba(255,255,255,.05)}
+  .login-side{display:grid;place-items:center;padding:32px;background:var(--bg)}
+  .login-card{width:100%;max-width:380px;background:var(--panel);border-radius:20px;padding:32px 30px;box-shadow:0 30px 60px rgba(7,16,31,.14);border:1px solid var(--line)}
+  .login-card .ttl{margin:0;font-family:var(--disp);font-size:24px;font-weight:700}
+  .login-card .sub{margin:4px 0 8px;color:var(--muted);font-size:14px}
+  .login-card .btn.primary{width:100%;margin-top:22px;padding:12px}
+  .foot-note{margin-top:18px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+
+  /* ---------- app header ---------- */
+  header{position:sticky;top:0;z-index:20;background:rgba(9,20,38,.96);backdrop-filter:saturate(1.4) blur(10px);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.06)}
+  .hbar{display:flex;align-items:center;gap:12px;padding:10px 22px;max-width:1320px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:700;font-size:17px;letter-spacing:.03em;white-space:nowrap}
+  .brand .mark{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(160deg,#2a4d86,#13284a);border:1px solid rgba(255,255,255,.14)}
+  .brand small{display:block;font-family:"IBM Plex Sans Thai",sans-serif;font-weight:400;font-size:11.5px;letter-spacing:0;opacity:.6;margin-top:-2px}
+  .hbar .sp{flex:1}
+  .sync{font-size:12px;opacity:.6;text-align:right}
+  .me{font-size:13px;font-weight:600;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:5px 12px;border-radius:999px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+  .me:empty{display:none}
+  .hbtn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#fff;padding:6px 12px;border-radius:9px;cursor:pointer;font-size:13px;white-space:nowrap}
+  .hbtn:hover{background:rgba(255,255,255,.14)}
+  nav{overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav .in{display:flex;gap:6px;padding:4px 22px 12px;max-width:1320px;margin:0 auto}
+  nav button{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.72);padding:7px 14px;border-radius:999px;cursor:pointer;font-weight:600;white-space:nowrap;font-size:14px;transition:background .15s,color .15s}
+  nav button:hover{color:#fff;background:rgba(255,255,255,.1)}
+  nav button.on{color:#0b1830;background:#fff;border-color:#fff}
+  nav button[data-v^="7"],nav button[data-v="70105"]{font-family:var(--disp);letter-spacing:.04em}
+  nav .dot{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;font-size:11px;line-height:19px;text-align:center;background:var(--warn);color:#fff;font-family:"IBM Plex Sans Thai",sans-serif;letter-spacing:0}
+  nav .dot.ok{background:var(--ok)}
+  nav button[data-add-ac]{border-style:dashed;background:transparent}
+
+  main{max-width:1320px;margin:0 auto;padding:22px 22px 70px}
+  h2{font-size:24px;margin:0;font-family:var(--disp);font-weight:700}
+  h3{font-size:13px;margin:30px 0 12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:10px}
+  h3::after{content:"";flex:1;height:1px;background:var(--line)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+
+  /* ---------- hero band (overview + group) ---------- */
+  .hero{position:relative;border-radius:20px;overflow:hidden;color:#fff;padding:28px 30px;min-height:190px;display:flex;align-items:center;gap:28px;box-shadow:0 14px 40px rgba(7,16,31,.22)}
+  .hero .fly{width:330px;right:3%;top:-30px;transform:rotate(-52deg);opacity:.85}
+  .hero .trail{width:38%;right:30%;top:66%;transform:rotate(-52deg)}
+  .hero .txt{position:relative;flex:1;min-width:0}
+  .hero h2{font-size:clamp(26px,3vw,38px);line-height:1.1;color:#fff}
+  .hero .kicker{font-family:var(--disp);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:600}
+  .hero p{margin:8px 0 0;color:#b9c8dc;max-width:560px}
+  .hero .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .hero .ringwrap{position:relative;flex:none}
+  .hero .ring text{fill:#fff}
+  .hero .ring .trk{stroke:rgba(255,255,255,.14)}
+  .tailno{font-family:var(--disp);font-weight:700;font-size:clamp(44px,6vw,72px);line-height:.95;letter-spacing:.04em}
+
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:18px 0 4px}
+  .kpi{padding:16px 18px;display:flex;align-items:center;gap:14px}
+  .kpi .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;font-size:19px;background:#eef4ff;color:var(--accent)}
+  .kpi .v{font-family:var(--disp);font-size:28px;font-weight:700;line-height:1}
+  .kpi .l{font-size:13px;color:var(--muted);margin-top:4px}
+
+  .ring{display:block}
+  .ring .trk{stroke:#e7edf5}
+  .ring .val{transition:stroke-dashoffset .6s ease}
+  .ring text{font-family:var(--disp);font-weight:700;fill:var(--ink)}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .card{padding:16px 18px;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;position:relative;overflow:hidden}
+  .card:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(15,27,45,.10);border-color:#cfdbea}
+  .card .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .card .tail{font-family:var(--disp);font-size:28px;font-weight:700;letter-spacing:.04em;line-height:1}
+  .card .cap{font-size:12px;color:var(--muted);margin-top:4px}
+  .card .ghost{position:absolute;right:-26px;bottom:-34px;width:120px;color:#edf2f9;transform:rotate(-35deg);pointer-events:none}
+  .card .mid{display:flex;align-items:center;gap:14px;margin-top:14px;position:relative}
+  .card .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .card select{width:auto;max-width:150px;padding:5px 9px;font-size:13px;border-radius:999px;background:#f5f8fc;position:relative}
+  .card.cons .tail{font-family:"IBM Plex Sans Thai",sans-serif;font-size:20px;letter-spacing:0}
+
+  .chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--unk-bg);color:var(--unk);white-space:nowrap}
+  .chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.8}
+  .chip.ok{background:var(--ok-bg);color:var(--ok)}
+  .chip.warn{background:var(--warn-bg);color:var(--warn)}
+  .chip.bad{background:var(--bad-bg);color:var(--bad)}
+  .hero .chip{background:rgba(255,255,255,.1);color:#fff}
+  .hero .chip.ok{background:rgba(23,145,90,.28);color:#bff0d6}
+  .hero .chip.warn{background:rgba(194,116,0,.3);color:#ffe0ad}
+
+  /* ---------- group view ---------- */
+  .acbox{display:grid;grid-template-columns:220px 1fr;gap:14px;padding:16px;margin-top:16px}
+  .acbox label{margin-top:0}
+  .acbox textarea{min-height:44px;resize:vertical}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 12px}
+  .search{position:relative;flex:0 1 320px}
+  .search input{padding-left:36px}
+  .search::before{content:"";position:absolute;left:13px;top:50%;width:12px;height:12px;border:2px solid #9aa9bd;border-radius:50%;transform:translateY(-60%)}
+  .search::after{content:"";position:absolute;left:24px;top:58%;width:6px;height:2px;background:#9aa9bd;transform:rotate(45deg)}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;background:#fff;gap:2px}
+  .seg button{border:0;background:none;padding:6px 13px;cursor:pointer;font-weight:600;color:var(--muted);border-radius:8px}
+  .seg button.on{background:var(--navy2);color:#fff}
+  .toolbar .sp{flex:1}
+
+  table{width:100%;border-collapse:separate;border-spacing:0}
+  .tbl{overflow:hidden}
+  .tbl th{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);background:#f8fafd;font-weight:700}
+  .tbl td{padding:11px 12px;border-bottom:1px solid var(--line2);vertical-align:middle}
+  .tbl tbody tr{transition:background .12s}
+  .tbl tbody tr:hover td{background:#f9fbfe}
+  .tbl tr:last-child td{border-bottom:0}
+  .tbl tr.done td{background:#f6fcf9}
+  .tbl tr td:first-child{box-shadow:inset 3px 0 0 transparent}
+  .tbl tr.st-bad td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+  .tbl tr.st-warn td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+  .tbl tr.st-ok td:first-child{box-shadow:inset 3px 0 0 var(--ok)}
+  .tbl .num{text-align:center;font-variant-numeric:tabular-nums;font-weight:700;font-family:var(--disp);font-size:16px}
+  .tbl .wait{color:var(--warn)}
+  .tbl .desc{font-weight:600}
+  .tbl .note{font-size:12.5px;color:#7a5a12;background:#fff5dc;border-radius:6px;padding:1px 7px;display:inline-block;margin-top:4px}
+  .stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  .stepper button{width:36px;height:36px;border:0;background:#f3f6fa;cursor:pointer;font-size:18px;font-weight:700;color:var(--navy2)}
+  .stepper button:hover{background:#e6edf6}
+  .stepper input{width:50px;border:0;text-align:center;padding:0;height:36px;border-radius:0;font-weight:700;font-family:var(--disp);font-size:16px;-moz-appearance:textfield;appearance:textfield}
+  .stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
+  .stepper input:focus{box-shadow:none}
+  .acts{display:flex;gap:6px;justify-content:flex-end}
+  .saving{opacity:.6}
+  .empty{padding:34px;text-align:center;color:var(--muted)}
+
+  /* ---------- modal + toast ---------- */
+  .modal-bg{position:fixed;inset:0;background:rgba(7,16,31,.5);backdrop-filter:blur(3px);display:grid;place-items:center;z-index:50;padding:16px;animation:fade .15s ease}
+  .modal{background:#fff;border-radius:18px;width:100%;max-width:500px;max-height:92vh;overflow:auto;padding:24px 26px;box-shadow:0 30px 80px rgba(7,16,31,.35);animation:pop .18s ease}
+  .modal h3{margin:0 0 4px;font-size:20px;text-transform:none;letter-spacing:0;color:var(--ink);font-family:var(--disp)}
+  .modal h3::after{display:none}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .mfoot{display:flex;gap:8px;margin-top:22px}
+  .mfoot .sp{flex:1}
+  @keyframes fade{from{opacity:0}}
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#101d33;color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.28);max-width:92vw;animation:pop .18s ease}
+  #toast.bad{background:var(--bad)}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:900px){
+    #login{grid-template-columns:1fr}
+    .login-hero{min-height:auto;padding:28px 24px 34px}
+    .login-hero .fly{width:250px;right:-30px;top:10px}
+    .login-hero .trail{display:none}
+    .login-hero p{font-size:14px}
+    .login-side{padding:22px 16px 40px}
+  }
+  @media (max-width:760px){
+    main{padding:14px 12px 60px}
+    .hbar{padding:9px 12px;gap:8px}
+    .brand{font-size:15px}
+    .brand small,.sync,.me{display:none}
+    .brand .bname{display:none}
+    .hbtn{padding:6px 9px}
+    nav .in{padding:2px 12px 10px}
+    .hero{padding:20px;min-height:0;gap:14px}
+    .hero .fly{width:190px;right:-40px;top:-30px;opacity:.5}
+    .hero .trail{display:none}
+    .hero .ringwrap svg{width:84px;height:84px}
+    .acbox{grid-template-columns:1fr}
+    .search{flex:1 1 100%}
+    .tbl thead{display:none}
+    .tbl tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 14px;border-bottom:1px solid var(--line2)}
+    .tbl td{padding:0;border:0;background:none!important;box-shadow:none!important}
+    .tbl tr.done{background:#f6fcf9}
+    .tbl tr.st-bad{box-shadow:inset 3px 0 0 var(--bad)}
+    .tbl tr.st-warn{box-shadow:inset 3px 0 0 var(--warn)}
+    .tbl tr.st-ok{box-shadow:inset 3px 0 0 var(--ok)}
+    .tbl td.c-st{grid-column:2;grid-row:1;text-align:right}
+    .tbl td.c-pn{grid-column:1;grid-row:1}
+    .tbl td.c-desc{grid-column:1/3}
+    .tbl td.c-loc{grid-column:1/3;font-size:13px;color:var(--muted)}
+    .tbl td.c-req,.tbl td.c-wait{display:none}
+    .tbl td.c-have{grid-column:1;display:flex;align-items:center;gap:8px;margin-top:8px}
+    .tbl td.c-have::after{content:attr(data-label);font-size:13px;color:var(--muted);font-weight:600;font-family:"IBM Plex Sans Thai",sans-serif}
+    .tbl td.c-act{grid-column:2;margin-top:8px;align-self:center}
+  }
+</style>
+</head>
+<body>
+
+<!-- ภาพเครื่องบินแบบเส้น (วาดขึ้นเอง) ใช้ซ้ำทั้งหน้า -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="jet" viewBox="0 0 200 300">
+      <path fill="currentColor" d="M100 0 L105 30 L109 60 L111 92 L150 124 L152 134 L114 130 L118 148 L186 236 L190 238 L190 262 L124 262 L120 282 L110 292 L110 300 L90 300 L90 292 L80 282 L76 262 L10 262 L10 238 L14 236 L82 148 L86 130 L48 134 L50 124 L89 92 L91 60 L95 30 Z"/>
+      <rect fill="currentColor" x="190" y="196" width="4" height="70" rx="2"/>
+      <rect fill="currentColor" x="6" y="196" width="4" height="70" rx="2"/>
+      <ellipse fill="#ffffff" fill-opacity=".55" cx="100" cy="70" rx="5" ry="17"/>
+      <path fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.2" d="M100 150 V292 M118 148 L124 262 M82 148 L76 262"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ================= LOGIN ================= -->
+<section id="login" class="hidden">
+  <div class="login-hero">
+    <div class="sky" id="loginSky"><svg class="jet fly" viewBox="0 0 200 300"><use href="#jet"/></svg><i class="trail"></i><i class="trail t2"></i></div>
+    <div class="brandrow"><span class="mark"><svg class="jet" width="18" height="24" viewBox="0 0 200 300" style="color:#fff"><use href="#jet"/></svg></span>Gripen TH · Paint Tracker</div>
+    <div>
+      <h1>งานทำสี<br><span>อากาศยาน</span></h1>
+      <p>ติดตาม Decal, Stencil และวัสดุสิ้นเปลืองของแต่ละลำ — อัปเดตพร้อมกันทั้งทีม เชื่อมกับ Google Sheet</p>
+      <div class="tails"><span>70101</span><span>70102</span><span>70104</span><span>70109</span><span>70112</span></div>
+    </div>
+  </div>
+  <div class="login-side">
+    <form class="login-card" id="loginForm" autocomplete="on">
+      <div class="ttl">เข้าสู่ระบบ</div>
+      <div class="sub">สำหรับเจ้าหน้าที่ทีมทำสี</div>
+      <label for="ln">ชื่อของคุณ <span style="font-weight:400">(บันทึกในประวัติว่าใครแก้ไข)</span></label>
+      <input type="text" id="ln" autocomplete="name" maxlength="40" placeholder="เช่น จ.อ.สมชาย" required>
+      <label for="lu">ชื่อผู้ใช้</label>
+      <input type="text" id="lu" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label for="lp">รหัสผ่าน</label>
+      <input type="password" id="lp" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+      <button class="btn primary" id="lbtn">เข้าสู่ระบบ</button>
+      <div class="err" id="lerr"></div>
+      <div class="foot-note">🔒 ข้อมูลจะแสดงหลังเข้าสู่ระบบเท่านั้น</div>
+    </form>
+  </div>
+</section>
+
+<!-- ================= APP ================= -->
+<section id="app" class="hidden">
+  <header>
+    <div class="hbar">
+      <div class="brand"><span class="mark"><svg class="jet" width="16" height="22" viewBox="0 0 200 300"><use href="#jet"/></svg></span>
+        <div class="bname">Gripen TH · Paint Tracker<small>Decal / Stencil / Consumables</small></div></div>
+      <div class="sp"></div>
+      <div class="sync" id="sync"></div>
+      <div class="me" id="me" title="ชื่อที่บันทึกในประวัติ"></div>
+      <button class="hbtn" id="refreshBtn" title="ดึงข้อมูลล่าสุด">⟳ รีเฟรช</button>
+      <button class="hbtn" id="logoutBtn">ออกจากระบบ</button>
+    </div>
+    <nav><div class="in" id="nav"></div></nav>
+  </header>
+  <main id="main"></main>
+</section>
+
+<div id="modalRoot"></div>
+<div id="toast" class="hidden"></div>
+
+<script>
+const CONS = 'CONSUMABLE';
+// เบราว์เซอร์ที่บล็อก third-party storage จะ error ตอนเรียก storage → ใช้หน่วยความจำแทน
+function safeStorage(kind){
+  try { const s = window[kind], k = '__pt'; s.setItem(k, '1'); s.removeItem(k); return s; }
+  catch (e) { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } }; }
+}
+const store = safeStorage('sessionStorage');   // token: หายเมื่อปิดแท็บ
+const keep = safeStorage('localStorage');      // ชื่อผู้ใช้: จำไว้ใช้ครั้งหน้า
+const S = { token: store.getItem('pt_token'), data: null, view: 'overview',
+            filter: 'all', q: '', pending: {}, timers: {}, log: null, heroImage: '' };
+
+/* ---------- utils ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const waitOf = i => i.req == null ? null : Math.max(i.req - i.have, 0);
+function statusOf(i){
+  if (i.req == null) return {k:'unk', t:'ไม่ระบุจำนวน'};
+  if (i.have >= i.req) return {k:'ok', t:'ครบ'};
+  if (i.have > 0) return {k:'warn', t:'ได้บางส่วน'};
+  return {k:'bad', t:'ยังไม่มา'};
+}
+const groupName = g => g === CONS ? 'วัสดุสิ้นเปลือง' : g;
+const JET = (cls, extra) => `<svg class="jet ${cls || ''}" viewBox="0 0 200 300" ${extra || ''}><use href="#jet"/></svg>`;
+function ring(pct, size, stroke, color){
+  size = size || 64; stroke = stroke || 7;
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r, off = c * (1 - Math.max(0, Math.min(100, pct)) / 100);
+  const col = color || (pct >= 100 ? 'var(--ok)' : pct >= 50 ? 'var(--accent)' : 'var(--warn)');
+  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <circle class="trk" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke-width="${stroke}"/>
+    <circle class="val" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${stroke}" stroke-linecap="round"
+      stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 ${size/2} ${size/2})"/>
+    <text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="${Math.round(size * .26)}">${pct}%</text></svg>`;
+}
+function sky(){
+  return S.heroImage
+    ? `<div class="sky has-photo"><div class="photo" style="background-image:url('${esc(S.heroImage)}')"></div><div class="shade"></div></div>`
+    : `<div class="sky">${JET('fly')}<i class="trail"></i></div>`;
+}
+function toast(msg, bad){
+  const t = $('#toast'); t.textContent = msg; t.className = bad ? 'bad' : '';
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'hidden', bad ? 5000 : 2200);
+}
+const NOT_GAS_MSG = 'เปิดไฟล์นี้จากเครื่องโดยตรงไม่ได้ — ต้องเปิดผ่านลิงก์ Web app ที่ได้จาก Apps Script (Deploy → Manage deployments → Web app URL ที่ลงท้ายด้วย /exec)';
+const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+function call(fn, ...args){
+  return new Promise((res, rej) => {
+    if (!IS_GAS) { rej(new Error(NOT_GAS_MSG)); return; }
+    google.script.run
+      .withSuccessHandler(res)
+      .withFailureHandler(e => {
+        const m = (e && e.message) || String(e);
+        if (m.indexOf('AUTH_REQUIRED') >= 0){ forceLogout('หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบอีกครั้ง'); }
+        rej(new Error(m));
+      })[fn](...args);
+  });
+}
+const api = (fn, ...args) => call(fn, S.token, ...args);
+
+/* ---------- auth ---------- */
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const b = $('#lbtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> กำลังตรวจสอบ';
+  $('#lerr').textContent = '';
+  try {
+    const r = await call('login', $('#lu').value, $('#lp').value, $('#ln').value);
+    S.token = r.token; store.setItem('pt_token', r.token);
+    keep.setItem('pt_name', r.name);
+    $('#lp').value = '';
+    await boot();
+  } catch (err) { $('#lerr').textContent = err.message; }
+  b.disabled = false; b.textContent = 'เข้าสู่ระบบ';
+});
+function forceLogout(msg){
+  S.token = null; store.removeItem('pt_token'); S.data = null;
+  $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
+  $('#lerr').textContent = msg || '';
+  if (!$('#ln').value) $('#ln').value = keep.getItem('pt_name') || '';
+  closeModal();
+}
+$('#logoutBtn').onclick = () => { call('logout', S.token).catch(()=>{}); forceLogout(); };
+$('#refreshBtn').onclick = () => load(true).catch(e => { if (S.token) toast('โหลดข้อมูลไม่สำเร็จ: ' + e.message, true); });
+
+function applyHeroImage(){
+  if (!S.heroImage) return;
+  $('#loginSky').outerHTML = sky().replace('class="sky', 'id="loginSky" class="sky');
+}
+
+async function boot(){
+  if (!IS_GAS){ forceLogout(NOT_GAS_MSG); $('#lbtn').disabled = true; return; }
+  if (!boot.cfg){ boot.cfg = call('getPublicConfig').then(c => { S.heroImage = (c && c.heroImage) || ''; applyHeroImage(); }).catch(() => {}); }
+  if (!S.token){ forceLogout(); return; }
+  $('#login').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  $('#main').innerHTML = '<div class="empty">กำลังโหลดข้อมูล…</div>';
+  try { await boot.cfg; await load(); } catch (e) { if (S.token) $('#main').innerHTML = '<div class="empty">โหลดข้อมูลไม่สำเร็จ: ' + esc(e.message) + '</div>'; }
+}
+
+async function load(manual){
+  const btn = $('#refreshBtn'); if (manual) btn.innerHTML = '<span class="spin"></span>';
+  try {
+    const d = await api('getData');
+    // เก็บค่าที่กำลังรอบันทึกไว้ ไม่ให้ข้อมูลจาก server ทับ
+    d.items.forEach(i => { if (S.pending[i.id] != null) i.have = S.pending[i.id]; });
+    S.data = d;
+    $('#sync').textContent = 'อัปเดตล่าสุด ' + d.serverTime;
+    $('#me').textContent = d.me ? '👤 ' + d.me : '';
+    if (S.view !== 'overview' && S.view !== 'log' && !groups().includes(S.view)) S.view = 'overview';
+    render();
+    if (manual) toast('ข้อมูลล่าสุดแล้ว');
+  } finally { if (manual) btn.textContent = '⟳ รีเฟรช'; }
+}
+
+// ดึงข้อมูลใหม่ทุก 60 วิ (เผื่อมีคนอื่นอัปเดต)
+setInterval(() => {
+  if (!S.data || document.hidden || Object.keys(S.pending).length || $('#modalRoot').innerHTML) return;
+  const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+  load().catch(()=>{});
+}, 60000);
+
+/* ---------- data helpers ---------- */
+const groups = () => [...S.data.aircraft.map(a => a.tail), CONS];
+const itemsOf = g => S.data.items.filter(i => i.group === g);
+function stats(list){
+  const s = {n:list.length, done:0, waitLines:0, waitQty:0, unk:0, req:0, have:0};
+  list.forEach(i => {
+    const w = waitOf(i);
+    if (w == null) s.unk++; else if (w === 0) s.done++; else { s.waitLines++; s.waitQty += w; }
+    if (i.req != null){ s.req += i.req; s.have += Math.min(i.have, i.req); }
+  });
+  s.pct = s.n ? Math.round(s.done / s.n * 100) : 0;
+  return s;
+}
+function statChips(s){
+  return `<span class="chip ok">ครบ ${s.done}/${s.n}</span>
+    ${s.waitLines ? `<span class="chip warn">ขาด ${s.waitLines} รายการ · ${s.waitQty} ชิ้น</span>` : ''}
+    ${s.unk ? `<span class="chip">ไม่ระบุจำนวน ${s.unk}</span>` : ''}`;
+}
+
+/* ---------- render ---------- */
+function render(){
+  renderNav();
+  if (S.view === 'overview') renderOverview();
+  else if (S.view === 'log') renderLog();
+  else renderGroup(S.view);
+}
+function renderNav(){
+  const tabs = [['overview','ภาพรวม']].concat(groups().map(g => [g, groupName(g)])).concat([['log','ประวัติ']]);
+  $('#nav').innerHTML = tabs.map(([k, t]) => {
+    let dot = '';
+    if (k !== 'overview' && k !== 'log'){
+      const s = stats(itemsOf(k));
+      dot = s.waitLines ? `<span class="dot">${s.waitLines}</span>` : `<span class="dot ok">✓</span>`;
+    }
+    return `<button data-v="${esc(k)}" class="${S.view === k ? 'on' : ''}">${esc(t)}${dot}</button>`;
+  }).join('') + `<button data-add-ac title="เพิ่มอากาศยาน">＋ อากาศยาน</button>`;
+  $('#nav').querySelectorAll('button[data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
+  $('#nav').querySelector('[data-add-ac]').onclick = openAddAircraft;
+  const on = $('#nav button.on'); if (on && on.scrollIntoView) on.scrollIntoView({block:'nearest', inline:'nearest'});
+}
+function go(v){ S.view = v; S.q = ''; S.filter = 'all'; render(); window.scrollTo(0, 0); }
+
+function statusSelect(ac){
+  return `<select data-ac-status="${esc(ac.tail)}">${S.data.statuses.map(s =>
+    `<option ${s === ac.status ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>`;
+}
+function bindStatusSelects(root){
+  root.querySelectorAll('[data-ac-status]').forEach(sel => {
+    sel.onclick = e => e.stopPropagation();
+    sel.onchange = async () => {
+      const tail = sel.dataset.acStatus, ac = S.data.aircraft.find(a => a.tail === tail);
+      const old = ac.status; ac.status = sel.value;
+      try { await api('updateAircraft', tail, {status: sel.value}); toast(`${tail}: ${sel.value}`); }
+      catch (e) { ac.status = old; sel.value = old; toast(e.message, true); }
+    };
+  });
+}
+
+function renderOverview(){
+  const dec = S.data.items.filter(i => i.group !== CONS), sd = stats(dec), sc = stats(itemsOf(CONS)), sall = stats(S.data.items);
+  // สรุปของที่ยังขาด รวมทุกลำ แยกตาม P/N
+  const short = {};
+  S.data.items.forEach(i => {
+    const w = waitOf(i); if (!w) return;
+    const k = i.pn + '|' + i.desc;
+    short[k] = short[k] || {pn:i.pn, desc:i.desc, total:0, by:{}};
+    short[k].total += w; short[k].by[i.group] = (short[k].by[i.group] || 0) + w;
+  });
+  const shortList = Object.values(short).sort((a, b) => a.pn.localeCompare(b.pn));
+  const doneAc = S.data.aircraft.filter(a => a.status === 'เสร็จสิ้น').length;
+
+  const card = (g, ac) => {
+    const s = stats(itemsOf(g));
+    return `<div class="panel card ${ac ? '' : 'cons'}" data-go="${esc(g)}">
+      ${ac ? JET('ghost') : ''}
+      <div class="top"><div><div class="tail">${esc(groupName(g))}</div><div class="cap">${ac ? 'Decal / Stencil' : 'ใช้ร่วมทุกลำ'}</div></div>${ac ? statusSelect(ac) : ''}</div>
+      <div class="mid">${ring(s.pct, 62, 7)}
+        <div><div style="font-size:13px" class="muted">ครบ <b style="color:var(--ink)">${s.done}</b> / ${s.n} รายการ</div>
+          <div class="chips" style="margin-top:6px">${s.waitLines ? `<span class="chip warn">ขาด ${s.waitLines} · ${s.waitQty} ชิ้น</span>` : '<span class="chip ok">ของครบแล้ว</span>'}
+          ${s.unk ? `<span class="chip">ไม่ระบุ ${s.unk}</span>` : ''}</div></div>
+      </div>
+    </div>`;
+  };
+
+  $('#main').innerHTML = `
+    <section class="hero">${sky()}
+      <div class="txt">
+        <div class="kicker">Gripen TH · Paint Program</div>
+        <h2>ภาพรวมงานทำสี</h2>
+        <p>ความพร้อมของวัสดุและ Decal ทุกลำ อัปเดตล่าสุด ${esc(S.data.serverTime)}</p>
+        <div class="meta"><span class="chip ok">ครบ ${sall.done}/${sall.n} รายการ</span>${sall.waitLines ? `<span class="chip warn">รอของ ${sall.waitLines} รายการ</span>` : ''}</div>
+      </div>
+      <div class="ringwrap">${ring(sall.pct, 118, 11)}</div>
+    </section>
+    <div class="kpis">
+      <div class="panel kpi"><div class="ic">✈</div><div><div class="v">${S.data.aircraft.length}</div><div class="l">อากาศยานในแผน · เสร็จ ${doneAc}</div></div></div>
+      <div class="panel kpi"><div class="ic" style="background:#eaf7f0;color:var(--ok)">◈</div><div><div class="v">${sd.pct}%</div><div class="l">Decal/Stencil ครบ (${sd.done}/${sd.n})</div></div></div>
+      <div class="panel kpi"><div class="ic" style="background:#f1efff;color:#6b54d6">⬢</div><div><div class="v">${sc.pct}%</div><div class="l">วัสดุสิ้นเปลืองครบ (${sc.done}/${sc.n})</div></div></div>
+      <div class="panel kpi"><div class="ic" style="background:var(--warn-bg);color:var(--warn)">⏳</div><div><div class="v" style="color:${shortList.length ? 'var(--warn)' : 'var(--ok)'}">${shortList.length}</div><div class="l">P/N ที่ยังรอของ</div></div></div>
+    </div>
+    <h3>อากาศยาน</h3>
+    <div class="cards">${S.data.aircraft.map(a => card(a.tail, a)).join('')}${card(CONS)}</div>
+    <h3>สรุปของที่ยังรอ · รวมทุกลำ</h3>
+    <div class="panel tbl">${shortList.length ? `<table>
+      <thead><tr><th>P/N</th><th>รายการ</th><th style="text-align:center">ขาดรวม</th><th>แยกตามกลุ่ม</th></tr></thead>
+      <tbody>${shortList.map(r => `<tr>
+        <td class="mono">${esc(r.pn)}</td><td class="desc">${esc(r.desc)}</td>
+        <td class="num wait">${r.total}</td>
+        <td><div class="chips" style="display:flex;flex-wrap:wrap;gap:5px">${Object.entries(r.by).map(([g, n]) => `<span class="chip warn">${esc(groupName(g))}: ${n}</span>`).join('')}</div></td>
+      </tr>`).join('')}</tbody></table>` : '<div class="empty">ของครบทุกรายการแล้ว 🎉</div>'}
+    </div>
+    <p class="muted" style="font-size:13px;margin-top:16px">ข้อมูลเก็บใน <a href="${esc(S.data.sheetUrl)}" target="_blank" rel="noopener">Google Sheet</a> — แก้ในชีตได้โดยตรง แล้วกดรีเฟรชที่นี่</p>`;
+  $('#main').querySelectorAll('[data-go]').forEach(c => c.onclick = () => go(c.dataset.go));
+  bindStatusSelects($('#main'));
+}
+
+function renderGroup(g){
+  const ac = S.data.aircraft.find(a => a.tail === g);
+  $('#main').innerHTML = `
+    <section class="hero">${sky()}
+      <div class="txt">
+        <div class="kicker">${g === CONS ? 'Consumables · ใช้ร่วมทุกลำ' : 'Decal / Stencil'}</div>
+        ${g === CONS ? '<h2>วัสดุสิ้นเปลือง</h2>' : `<h2 class="tailno">${esc(g)}</h2>`}
+        <div class="meta" id="gstats"></div>
+      </div>
+      <div class="ringwrap" id="gring"></div>
+    </section>
+    ${ac ? `<div class="panel acbox">
+      <div><label>สถานะงานทำสี</label>${statusSelect(ac)}</div>
+      <div><label>บันทึกของลำนี้</label><textarea id="acNote" placeholder="เช่น เริ่มพ่นสี 5/12, รอ decal ชุดที่ 2 …">${esc(ac.note)}</textarea></div>
+    </div>` : ''}
+    <div class="toolbar">
+      <div class="search"><input type="search" id="q" placeholder="ค้นหา P/N, ชื่อ, ตำแหน่ง…" value="${esc(S.q)}"></div>
+      <div class="seg" id="seg">
+        <button data-f="all">ทั้งหมด</button><button data-f="wait">ยังขาด</button><button data-f="done">ครบแล้ว</button>
+      </div>
+      <div class="sp"></div>
+      <button class="btn primary" id="addBtn">＋ เพิ่มรายการ</button>
+    </div>
+    <div class="panel tbl"><table>
+      <thead><tr><th style="width:120px">สถานะ</th><th style="width:145px">P/N</th><th>รายการ</th><th>ตำแหน่ง / หมายเหตุ</th>
+        <th style="text-align:center;width:74px">ต้องใช้</th><th style="text-align:center;width:136px">มีแล้ว</th><th style="text-align:center;width:62px">ขาด</th><th style="width:130px"></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>`;
+  $('#q').oninput = e => { S.q = e.target.value; renderRows(g); };
+  $('#seg').querySelectorAll('button').forEach(b => b.onclick = () => { S.filter = b.dataset.f; renderRows(g); });
+  $('#addBtn').onclick = () => openItem(null, g);
+  if (ac){
+    bindStatusSelects($('#main'));
+    $('#acNote').onchange = async e => {
+      const v = e.target.value;
+      try { await api('updateAircraft', g, {note: v}); ac.note = v; toast('บันทึกแล้ว'); } catch (er) { toast(er.message, true); }
+    };
+  }
+  renderRows(g);
+}
+
+function renderRows(g){
+  const all = itemsOf(g), q = S.q.trim().toLowerCase();
+  const s = stats(all);
+  $('#gstats').innerHTML = statChips(s);
+  $('#gring').innerHTML = ring(s.pct, 108, 10);
+  $('#seg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.f === S.filter));
+  const list = all.filter(i => {
+    const w = waitOf(i);
+    if (S.filter === 'wait' && !(w > 0 || w == null)) return false;
+    if (S.filter === 'done' && w !== 0) return false;
+    return !q || [i.pn, i.desc, i.loc, i.note].join(' ').toLowerCase().includes(q);
+  });
+  $('#rows').innerHTML = list.length ? list.map(rowHtml).join('')
+    : `<tr><td colspan="8" class="empty">${all.length ? 'ไม่พบรายการตามเงื่อนไข' : 'ยังไม่มีรายการ กด “เพิ่มรายการ”'}</td></tr>`;
+  $('#rows').querySelectorAll('tr[data-id]').forEach(bindRow);
+  renderNav();
+}
+
+function rowHtml(i){
+  const st = statusOf(i), w = waitOf(i);
+  return `<tr data-id="${esc(i.id)}" class="st-${st.k} ${st.k === 'ok' ? 'done' : ''} ${S.pending[i.id] != null ? 'saving' : ''}">
+    <td class="c-st"><span class="chip ${st.k}">${st.t}</span></td>
+    <td class="c-pn mono">${esc(i.pn)}</td>
+    <td class="c-desc"><span class="desc">${esc(i.desc)}</span>${i.note ? `<br><span class="note">📝 ${esc(i.note)}</span>` : ''}</td>
+    <td class="c-loc">${esc(i.loc)}</td>
+    <td class="c-req num">${i.req == null ? '<span class="muted">?</span>' : i.req}</td>
+    <td class="c-have num" data-label="/ ${i.req == null ? '?' : i.req}${w ? ' · ขาด ' + w : ''}">
+      <span class="stepper"><button data-d="-1" aria-label="ลด">−</button><input type="number" min="0" inputmode="numeric" value="${i.have}"><button data-d="1" aria-label="เพิ่ม">+</button></span></td>
+    <td class="c-wait num ${w ? 'wait' : ''}">${w == null ? '–' : w}</td>
+    <td class="c-act"><div class="acts">
+      ${i.req != null && w > 0 ? `<button class="btn ok" data-full title="ตั้งว่าของมาครบ">✓ ครบ</button>` : ''}
+      <button class="btn ghost" data-edit title="แก้ไข">✎</button></div></td>
+  </tr>`;
+}
+
+function bindRow(tr){
+  const id = tr.dataset.id, inp = tr.querySelector('input');
+  tr.querySelectorAll('[data-d]').forEach(b => b.onclick = () => setHave(id, Math.max(0, (Number(inp.value) || 0) + Number(b.dataset.d))));
+  inp.onchange = () => setHave(id, Math.max(0, Math.floor(Number(inp.value) || 0)));
+  const full = tr.querySelector('[data-full]');
+  if (full) full.onclick = () => { const it = S.data.items.find(x => x.id === id); setHave(id, it.req); };
+  tr.querySelector('[data-edit]').onclick = () => openItem(S.data.items.find(x => x.id === id));
+}
+
+/* บันทึกจำนวน "มีแล้ว" แบบหน่วงเวลา (กด + หลายครั้งติดกันจะส่งครั้งเดียว) */
+function setHave(id, v){
+  const it = S.data.items.find(x => x.id === id); if (!it) return;
+  it.have = v; S.pending[id] = v;
+  renderRows(it.group);
+  clearTimeout(S.timers[id]);
+  S.timers[id] = setTimeout(async () => {
+    const sent = S.pending[id];
+    try {
+      const srv = await api('updateItem', id, {have: sent});
+      if (S.pending[id] === sent){ delete S.pending[id]; Object.assign(it, srv); }
+    } catch (e) {
+      delete S.pending[id]; toast('บันทึกไม่สำเร็จ: ' + e.message, true);
+      load().catch(()=>{});
+      return;
+    }
+    if (S.view === it.group && !S.pending[id]) renderRows(it.group);
+  }, 700);
+}
+
+/* ---------- modals ---------- */
+function closeModal(){ $('#modalRoot').innerHTML = ''; }
+function modal(html){
+  $('#modalRoot').innerHTML = `<div class="modal-bg"><div class="modal">${html}</div></div>`;
+  $('#modalRoot .modal-bg').onclick = e => { if (e.target.classList.contains('modal-bg')) closeModal(); };
+  const f = $('#modalRoot input, #modalRoot select'); if (f) f.focus();
+}
+
+function openItem(it, group){
+  const isNew = !it;
+  it = it || {group, pn:'', desc:'', loc:'', req:'', have:0, note:''};
+  modal(`<h3>${isNew ? 'เพิ่มรายการ' : 'แก้ไขรายการ'} · ${esc(groupName(it.group))}</h3>
+    <form id="itemForm">
+      ${isNew ? `<label>กลุ่ม</label><select name="group">${groups().map(g => `<option value="${esc(g)}" ${g === it.group ? 'selected' : ''}>${esc(groupName(g))}</option>`).join('')}</select>` : ''}
+      <label>P/N</label><input type="text" name="pn" value="${esc(it.pn)}" class="mono">
+      <label>รายการ / ข้อความ</label><input type="text" name="desc" value="${esc(it.desc)}" required>
+      <label>ตำแหน่ง / หมายเหตุ</label><input type="text" name="loc" value="${esc(it.loc)}">
+      <div class="row2">
+        <div><label>ต้องใช้ (เว้นว่าง = ไม่ระบุ)</label><input type="number" min="0" name="req" value="${it.req == null ? '' : it.req}"></div>
+        <div><label>มีแล้ว</label><input type="number" min="0" name="have" value="${it.have}"></div>
+      </div>
+      <label>บันทึกการติดตาม</label><input type="text" name="note" value="${esc(it.note)}" placeholder="เช่น เปิด PR แล้ว / คาดว่าของเข้า 15/12">
+      ${it.updated ? `<p class="muted" style="font-size:12px;margin:12px 0 0">แก้ไขล่าสุด ${esc(it.updated)}${it.by ? ' โดย <b>' + esc(it.by) + '</b>' : ''} · ID ${esc(it.id)}</p>` : ''}
+      <div class="mfoot">
+        ${isNew ? '' : '<button type="button" class="btn danger" id="delBtn">ลบ</button>'}
+        <div class="sp"></div>
+        <button type="button" class="btn" id="cancelBtn">ยกเลิก</button>
+        <button class="btn primary" id="saveBtn">บันทึก</button>
+      </div>
+    </form>`);
+  $('#cancelBtn').onclick = closeModal;
+  $('#itemForm').onsubmit = async e => {
+    e.preventDefault();
+    const fd = Object.fromEntries(new FormData(e.target));
+    const b = $('#saveBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    try {
+      if (isNew){
+        const srv = await api('addItem', fd);
+        S.data.items.push(srv); S.view = srv.group;
+      } else {
+        delete fd.group;
+        const srv = await api('updateItem', it.id, fd);
+        Object.assign(it, srv); delete S.pending[it.id];
+      }
+      closeModal(); render(); toast('บันทึกแล้ว');
+    } catch (er) { toast(er.message, true); b.disabled = false; b.textContent = 'บันทึก'; }
+  };
+  if (!isNew) $('#delBtn').onclick = async () => {
+    if (!confirm(`ลบ "${it.desc}" (${it.pn}) ออกจาก ${groupName(it.group)}?`)) return;
+    try {
+      await api('deleteItem', it.id);
+      S.data.items = S.data.items.filter(x => x.id !== it.id);
+      closeModal(); render(); toast('ลบแล้ว');
+    } catch (er) { toast(er.message, true); }
+  };
+}
+
+function openAddAircraft(){
+  modal(`<h3>เพิ่มอากาศยาน</h3>
+    <form id="acForm">
+      <label>หมายเลขอากาศยาน</label><input type="text" name="tail" placeholder="เช่น 70105" required maxlength="12" class="disp" style="font-size:18px">
+      <label>คัดลอกรายการ Decal จาก</label>
+      <select name="copy"><option value="">— ไม่คัดลอก (เริ่มว่าง) —</option>
+        ${S.data.aircraft.map(a => `<option>${esc(a.tail)}</option>`).join('')}</select>
+      <p class="muted" style="font-size:13px">จำนวน "มีแล้ว" จะเริ่มที่ 0 ส่วน Digit ที่ต่างกันแก้ทีหลังได้</p>
+      <div class="mfoot"><div class="sp"></div>
+        <button type="button" class="btn" id="cancelBtn">ยกเลิก</button>
+        <button class="btn primary" id="saveBtn">เพิ่ม</button></div>
+    </form>`);
+  $('#cancelBtn').onclick = closeModal;
+  $('#acForm').onsubmit = async e => {
+    e.preventDefault();
+    const fd = Object.fromEntries(new FormData(e.target));
+    const b = $('#saveBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    try {
+      await api('addAircraft', fd.tail.trim(), fd.copy);
+      closeModal(); S.view = fd.tail.trim(); await load(); toast('เพิ่มอากาศยาน ' + fd.tail + ' แล้ว');
+    } catch (er) { toast(er.message, true); b.disabled = false; b.textContent = 'เพิ่ม'; }
+  };
+}
+
+/* ---------- log ---------- */
+async function renderLog(){
+  $('#main').innerHTML = `<section class="hero" style="min-height:130px">${sky()}<div class="txt"><div class="kicker">Activity</div><h2>ประวัติการแก้ไข</h2><p>200 รายการล่าสุด (ดูทั้งหมดได้ในชีต Log)</p></div></section>
+    <div class="panel tbl" id="logBox" style="margin-top:18px"><div class="empty">กำลังโหลด…</div></div>`;
+  try {
+    const rows = await api('getLog', 200);
+    if (S.view !== 'log') return;
+    $('#logBox').innerHTML = rows.length ? `<table><thead><tr><th style="width:150px">เวลา</th><th style="width:150px">ผู้แก้ไข</th><th style="width:130px">การกระทำ</th><th style="width:110px">กลุ่ม</th><th>รายการ</th><th>รายละเอียด</th></tr></thead>
+      <tbody>${rows.map(r => `<tr><td class="mono">${esc(r.time)}</td><td><b>${esc(r.by || '-')}</b></td><td>${esc(r.action)}</td><td class="disp">${esc(groupName(r.group))}</td><td>${esc(r.item)}</td><td class="muted">${esc(r.detail)}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="empty">ยังไม่มีประวัติ</div>';
+  } catch (e) { $('#logBox').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
+}
+
+boot();
+</script>
+</body>
+</html>
